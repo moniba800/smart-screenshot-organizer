@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'app_state.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,7 +10,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool notificationsEnabled = true;
-  bool darkModeEnabled = false;
 
   @override
   Widget build(BuildContext context) {
@@ -71,15 +70,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
 
-          SwitchListTile(
-            secondary: const Icon(Icons.dark_mode),
-            title: const Text('Dark Mode'),
-            subtitle: const Text('Change app appearance'),
-            value: darkModeEnabled,
-            onChanged: (value) {
-              setState(() {
-                darkModeEnabled = value;
-              });
+          // Dark mode switch is connected to the app theme.
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: themeNotifier,
+            builder: (context, mode, _) {
+              return SwitchListTile(
+                secondary: const Icon(Icons.dark_mode),
+                title: const Text('Dark Mode'),
+                subtitle: const Text('Change app appearance'),
+                value: mode == ThemeMode.dark,
+                onChanged: (value) {
+                  themeNotifier.value =
+                  value ? ThemeMode.dark : ThemeMode.light;
+                },
+              );
             },
           ),
 
