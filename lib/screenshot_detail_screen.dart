@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'data.dart';
+import 'storage.dart';
 
 class ScreenshotDetailScreen extends StatefulWidget {
   final Shot shot;
@@ -41,12 +43,14 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
     }
 
     setState(() => shot.tags.add(tag));
+    saveShots();
     _tagController.clear();
     _showMessage('Tag added');
   }
 
   void _removeTag(String tag) {
     setState(() => shot.tags.remove(tag));
+    saveShots();
   }
 
   // Move to another category
@@ -78,6 +82,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
 
     if (selected != null && selected != shot.category) {
       setState(() => shot.category = selected);
+      saveShots();
       _showMessage('Moved to $selected');
     }
   }
@@ -104,6 +109,7 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
 
     if (confirm == true) {
       shots.remove(shot);
+      saveShots();
       if (!mounted) return;
       Navigator.pop(context);
     }
@@ -124,13 +130,23 @@ class _ScreenshotDetailScreenState extends State<ScreenshotDetailScreen> {
           children: [
             // Preview
             Container(
-              height: 220,
+              height: 300,
               width: double.infinity,
               decoration: BoxDecoration(
                 color: shot.color.shade100,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(shot.icon, size: 100, color: shot.color),
+              child: shot.path != null
+                  ? ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.file(
+                  File(shot.path!),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) =>
+                      Icon(shot.icon, size: 100, color: shot.color),
+                ),
+              )
+                  : Icon(shot.icon, size: 100, color: shot.color),
             ),
             const SizedBox(height: 16),
 
